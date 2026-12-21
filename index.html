@@ -79,11 +79,8 @@
   }
   section:focus-visible { outline: 1px solid #fd925d; outline-offset: 2px }
   p { margin: 0; color: #ffc2ba; font-style: italic }
-  p:not(:first-child):has(.word):not(:has(.word:not([hidden]))) { display: none }
   p + p { margin-top: .85em }
   em { color: #fff0dc; text-shadow: 0 0 .5em #e83d5877 }
-  .word { animation: appear .4s ease-out }
-  @keyframes appear { from { opacity: 0 } to { opacity: 1 } }
   .stars { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden }
   .stars i {
     position: absolute;
@@ -160,40 +157,12 @@
 
   function scrollLetter(letter) {
     const delay = 1500;
-    const duration = 90000;
+    const duration = 45000;
     let elapsed = 0;
     let previous;
-    let follow = true;
-    let shown = 0;
-    let position = 0;
-    let target = 0;
+    let stopped = false;
 
-    // Keep the signature visible and preserve the emphasis around each phrase.
-    const words = [];
-    const walker = document.createTreeWalker(letter, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      if (node.data.trim() && node.data !== '-ciwa') nodes.push(node);
-    }
-    for (const node of nodes) {
-      const fragment = document.createDocumentFragment();
-      for (const part of node.data.split(/(\s+)/)) {
-        if (!part.trim()) {
-          fragment.append(part);
-          continue;
-        }
-        const word = document.createElement('span');
-        word.className = 'word';
-        word.textContent = part;
-        word.hidden = true;
-        words.push(word);
-        fragment.append(word);
-      }
-      node.replaceWith(fragment);
-    }
-
-    function stop() { follow = false; }
+    function stop() { stopped = true; }
     for (const event of ['wheel', 'pointerdown', 'touchstart']) {
       letter.addEventListener(event, stop, { passive: true, once: true });
     }
@@ -202,20 +171,13 @@
     });
 
     function frame(now) {
-      const delta = previous === undefined ? 0 : Math.min(now - previous, 100);
-      elapsed += delta;
+      if (stopped) return;
+      // Avoid jumping ahead when returning from a background tab.
+      if (previous !== undefined) elapsed += Math.min(now - previous, 100);
       previous = now;
-      const count = Math.floor((elapsed - delay) * words.length / duration);
-      if (shown < count && shown < words.length) {
-        while (shown < count && shown < words.length) words[shown++].hidden = false;
-        target = letter.scrollHeight - letter.clientHeight;
-      }
-      if (follow && position !== target) {
-        position += (target - position) * (1 - Math.exp(-delta / 320));
-        if (Math.abs(target - position) < .5) position = target;
-        letter.scrollTop = position;
-      }
-      if (shown < words.length || (follow && position !== target)) requestAnimationFrame(frame);
+      const progress = Math.min(1, Math.max(0, (elapsed - delay) / duration));
+      letter.scrollTop = (letter.scrollHeight - letter.clientHeight) * progress;
+      if (progress < 1) requestAnimationFrame(frame);
     }
     document.fonts.ready.then(() => requestAnimationFrame(frame));
   }
