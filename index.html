@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Untukmu ♥</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: black; color: #ffe6df; text-align: center }
+  main {
+    height: 100vh; height: 100svh; min-height: 300px;
+    display: grid; justify-items: center; align-content: center;
+    grid-template-rows: auto min(58svh, 85vw, 816px) auto auto;
+    gap: clamp(8px, 2vh, 26px);
+  }
+  h1 { font: italic normal clamp(36px, min(13vw, 8vh), 84px)/1 Georgia, serif; margin: 0 }
+  h1::after { content: "♥"; font: 0.31em serif; color: #d95575; vertical-align: super; margin-left: .35em }
+  video { width: 100%; height: 100%; object-fit: contain }
+  .message {
+    width: min(92vw, 720px); overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 9% 91%, transparent);
+    font: clamp(18px, 3vw, 25px)/1.5 Georgia, serif; color: #ffc3cd;
+  }
+  .track { display: flex; width: max-content; animation: scroll 24s linear infinite paused }
+  .playing .track { animation-play-state: running }
+  p { margin: 0; white-space: nowrap; min-width: min(92vw, 720px) }
+  p::after { content: "✦"; padding: 0 1.6em; color: #c34b69 }
+  @keyframes scroll { to { transform: translateX(-50%) } }
+  button {
+    width: 44px; height: 44px; margin: 0 4px; cursor: pointer;
+    border: 1px solid #66303d; background: #18090e; color: #ffb1c0; border-radius: 50%;
+  }
+  button:hover, button:focus-visible { background: #642039 }
+  svg { vertical-align: middle; width: 18px; height: 18px; fill: currentColor }
+  .pause, .playing .play { display: none }
+  .playing .pause { display: inline }
+  .still .message { mask-image: none }
+  .still .track { animation: none; width: auto }
+  .still p { white-space: normal }
+  .still p::after, .still p + p { display: none }
+  @media (max-height: 500px) {
+    main { grid-template-rows: auto 45svh auto auto; gap: 6px }
+  }
+</style>
+<main>
+  <h1>Untukmu</h1>
+  <video muted playsinline loop poster="poster.png" src="lily.mp4" aria-label="Kupu-kupu biru hinggap dan bunga lili merah marun bermekaran"></video>
+  <div class="message">
+    <div class="track">
+      <p>Selamat ulang tahun, Sayang! Semoga hari-harimu dipenuhi tawa, pelukan hangat, dan kejutan kecil yang kamu suka.</p>
+    </div>
+  </div>
+  <div>
+    <button id="toggle" aria-label="Putar" title="Putar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M6 3v18l15-9z"/><path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+    </button>
+    <button id="reset" aria-label="Ulangi" title="Ulangi">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</main>
+<script>
+  const video = document.querySelector('video');
+  const toggle = document.querySelector('#toggle');
+  const track = document.querySelector('.track');
+  const copy = track.firstElementChild.cloneNode(true);
+  copy.setAttribute('aria-hidden', 'true');
+  track.append(copy);
+
+  function play() {
+    video.play().catch(() => {
+      if (video.paused) document.body.classList.add('still');
+    });
+  }
+  video.onplaying = () => {
+    document.body.classList.remove('still');
+    document.body.classList.add('playing');
+    toggle.setAttribute('aria-label', toggle.title = 'Jeda');
+  };
+  video.onpause = () => {
+    document.body.classList.remove('playing');
+    toggle.setAttribute('aria-label', toggle.title = 'Putar');
+  };
+  toggle.onclick = () => video.paused ? play() : video.pause();
+  document.querySelector('#reset').onclick = () => {
+    video.currentTime = 0;
+    for (const animation of track.getAnimations()) animation.currentTime = 0;
+    play();
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('still');
+  else play();
+</script>
+</html>

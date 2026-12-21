@@ -1,0 +1,1 @@
+{"framework": null, "installCommand": "", "buildCommand": "mkdir -p dist && cp index.html lily.mp4 poster.png LICENSE dist/", "outputDirectory": "dist"}
