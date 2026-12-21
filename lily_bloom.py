@@ -144,10 +144,10 @@ PALETTE = {
     "ink": (10, 16, 11),         # near-black wing veins and borders
     "amber": (255, 193, 79),     # wing markings
     "orange": (255, 140, 30),    # anthers
-    "green": (78, 182, 92),      # leaves only
-    "sage": (154, 239, 166),     # wings, swirls, stems and accents
+    "green": (78, 182, 92),      # stems, leaves and bud bases
+    "sage": (154, 239, 166),     # wings, swirls and accents
 }
-GREEN_BRIGHTNESS = 0.7          # only leaves use the darker tint
+GREEN_BRIGHTNESS = 0.7          # stems and leaves share the darker tint
 
 SPARKLES = 90                    # floating specks of light in the background
 MIX_STEPS = 6                    # steps between white and a color
@@ -184,6 +184,7 @@ def color_code(color, mix):
     return color * MIX_STEPS + mix
 
 
+FOLIAGE = color_code(GREEN, MIX_STEPS - 1)
 SAGE_TONE = color_code(SAGE, MIX_STEPS - 1)
 LIGHT_SAGE = color_code(SAGE, MIX_STEPS - 2)
 
@@ -381,8 +382,8 @@ class PetalGrid:
         self.spot = spot & (np.abs(VV) > 0.18) & ~self.midrib
         self.stamen_s = np.linspace(0, 1, max(18, nu // 2 + 8))[:, None]
         # a closed bud is green at the base and pale toward the tip
-        self.bud_green = np.where(UU < 0.3, color_code(SAGE, MIX_STEPS - 1),
-                                  np.where(UU < 0.5, color_code(SAGE, 2), -1))
+        self.bud_green = np.where(UU < 0.3, FOLIAGE,
+                                  np.where(UU < 0.5, color_code(GREEN, 2), -1))
 
 
 _PETAL_GRIDS = {}
@@ -1559,7 +1560,6 @@ class App:
     # --- what to draw -------------------------------------------------------
     def add_scene(self, pts, t, dt, fade):
         L = self.L
-        leaf_color = color_code(GREEN, MIX_STEPS - 1)
         for li, lily in enumerate(self.lilies):
             st = lily.update(t, dt, L)
             if st is None:
@@ -1591,17 +1591,17 @@ class App:
             px = (stem[None, :, 0] + nrm[None, :, 0] * off).ravel()
             py = (stem[None, :, 1] + nrm[None, :, 1] * off).ravel()
             n = stem.shape[0]
-            pts.add(px, py, np.repeat(g_layer + 0.01 * round_[:, 0], n), SAGE_TONE,
+            pts.add(px, py, np.repeat(g_layer + 0.01 * round_[:, 0], n), FOLIAGE,
                     np.repeat(light[:, 0], n) * fade * lily.dim, 0, G_STEM * 10 + 9, lily.tone)
 
             for j, (lx, ly, lz, lb) in enumerate(lily.leaf_points(t, st, L)):
-                pts.add(lx, ly, l_layer + 0.3 * lz, leaf_color, lb * fade * lily.dim, 0,
+                pts.add(lx, ly, l_layer + 0.3 * lz, FOLIAGE, lb * fade * lily.dim, 0,
                         (G_LEAF + li * 4 + j) * 10 + 9, lily.tone)
 
             for j, (stalk, flowers) in enumerate(lily.sprig_points(t, st, L)):
                 gid = G_SPRIG + (li * 8 + j) * 10        # every tiny flower is its own group
                 sd = D_GREEN + 3.0 + lily.layer * 0.5    # in front of the leaves, behind the lilies
-                pts.add(stalk[:, 0], stalk[:, 1], sd - 0.5, SAGE_TONE, 0.8 * fade, 1,
+                pts.add(stalk[:, 0], stalk[:, 1], sd - 0.5, FOLIAGE, 0.8 * fade, 1,
                         gid * 10 + 9, lily.tone)
                 if flowers is not None:
                     sx, sy, sz, sc, sb = flowers
