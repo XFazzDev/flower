@@ -1,8 +1,8 @@
 # Untukmu
 
-Buka `index.html` di browser. Ubah baris ucapan pada elemen `<p>`. Untuk hosting statis ikuti perintah build di `vercel.json`. Font Pixelify Sans disertakan dengan lisensi OFL.
+Buka `index.html` di browser. Ubah teks pada empat elemen `<p>` untuk mengganti ucapan berjalan. Untuk hosting statis ikuti perintah build di `vercel.json`. Font Pixelify Sans disertakan dengan lisensi OFL.
 
-Adaptasi [ASCII Lily Bloom](https://github.com/lumeirene/ascii-lily-bloom) karya lumeirene (MIT). Halaman web memutar animasi sekali dan mempertahankan bunga mekar sampai halaman dimuat ulang. Versi Python tetap membuat rangkaian acak tanpa teks berjalan. Untuk membuat ulang video dan poster, instal dependensi dari `requirements.txt` dan FFmpeg dengan libx264, lalu jalankan `python render.py`.
+Adaptasi [ASCII Lily Bloom](https://github.com/lumeirene/ascii-lily-bloom) karya lumeirene (MIT). Halaman web memutar pembukaan 19 detik (`lily.mp4`) sekali. Setelah lili mekar, kupu-kupu terus mengitari buket dalam siklus 18 detik (`orbit.mp4`). Muat ulang untuk mengulang pembukaan. Mode pengurangan gerakan menampilkan poster dan teks statis. Versi Python tetap membuat rangkaian acak tanpa teks berjalan. Untuk membuat ulang kedua video dan poster, instal dependensi dari `requirements.txt` dan FFmpeg dengan libx264, lalu jalankan `python render.py`.
 
 ## Dokumentasi asli
 

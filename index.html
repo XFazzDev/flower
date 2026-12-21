@@ -1,146 +1,183 @@
 <!doctype html>
 <html lang="id">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lorem ipsum ♥</title>
 <style>
   @font-face { font-family: Pixel; src: url(pixel.ttf); font-display: swap }
   * { box-sizing: border-box }
-  body { margin: 0; background: #000; color: #ffe5e6; font-family: Pixel, monospace }
+  body {
+    margin: 0;
+    background: #050103;
+    color: #ffefdf;
+    font-family: Pixel, monospace;
+    text-align: center;
+  }
   main {
-    display: grid; justify-items: center; align-content: center;
-    min-height: 100svh; padding: 16px 0; gap: clamp(10px, 2svh, 24px);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 100%;
+    justify-items: center;
+    align-content: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-block: 2svh;
+    gap: clamp(12px, 2.6svh, 32px);
+    background: radial-gradient(ellipse 55% 58% at 50% 42%, #37050d, #120207 65%, transparent);
   }
-  h1 { margin: 0; font: 400 clamp(36px, min(13vw, 7svh), 74px)/1 Pixel, monospace }
-  svg { width: .52em; fill: #d83158; vertical-align: .08em }
-  video { display: block; width: 100%; height: max(140px, min(84vw, 47svh, calc(100svh - 325px), 816px)); object-fit: contain }
-  section { width: 96%; text-align: center; font-size: clamp(16px, min(4.65vw, 3svh), 26px) }
-  p { margin: 0; line-height: 1.36; color: #ffc1cf; text-wrap: balance }
-  p:first-child { color: #fff0ec; font-size: 1.15em; margin-bottom: .2em }
-  footer {
-    width: min(88vw, 460px); padding: 12px 14px; border: 1px solid #572332;
-    background: #11070b; color: #ff96ad; font: clamp(11px, 3vw, 14px)/1.65 monospace;
+  .bouquet {
+    display: grid;
+    width: 100%;
+    height: min(84vw, 58svh, 816px);
+    mix-blend-mode: screen;
   }
-  .status { display: flex; align-items: center; gap: 1ch; color: #f1c3c9 }
-  progress { flex: 1; min-width: 0; height: 7px; accent-color: #d83158 }
-  code {
-    display: block; white-space: pre; overflow: hidden; line-height: 1.35;
-    height: 5.4em; margin-top: 6px; color: #ffc1cf;
-    mask-image: linear-gradient(#0006, black 75%);
+  video {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
   }
-  code::after { content: '▋'; animation: blink 1s steps(2) infinite }
-  @keyframes blink { 50% { opacity: 0 } }
-  @keyframes descend { from { transform: translateY(-50%) } to { transform: translateY(0) } }
+  #orbit { opacity: 0 }
+  #orbit.playing { opacity: 1 }
+  h1 {
+    margin: 0;
+    font: 400 clamp(32px, min(13vw, 7.4svh), 80px)/1.1 Pixel, monospace;
+    text-shadow: 0 0 .5em #ff304664;
+  }
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .7em;
+    margin: 1.4svh auto 1svh;
+    color: #ffb776;
+  }
+  .divider::before, .divider::after {
+    content: "";
+    width: min(25vw, 140px);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #fd925d);
+  }
+  .divider::after { transform: scaleX(-1) }
+  .divider svg { width: 1.2em; fill: #ff324b; filter: drop-shadow(0 0 6px #ff143caa) }
+  section {
+    width: 100%;
+    font-size: clamp(15px, min(5vw, 3svh), 30px);
+    line-height: 1.5;
+  }
+  p { margin: 0; color: #ffc2ba; text-wrap: balance }
+  .stars { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden }
+  .stars i {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #ffb37d;
+    box-shadow: 0 0 6px #ff4e23;
+    opacity: .5;
+  }
+  .stars i:nth-child(5n) {
+    width: 9px;
+    height: 9px;
+    clip-path: polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%);
+  }
   @media (prefers-reduced-motion: no-preference) {
-    section {
-      height: 5.4em; overflow: hidden;
-      mask-image: linear-gradient(transparent, black 22% 78%, transparent);
+    .stars i { animation: shimmer 4s ease-in-out infinite alternate }
+    .divider svg { animation: heartbeat 2.8s ease-in-out infinite }
+    section { display: grid; align-items: center; height: 5.6em; overflow: hidden }
+    p {
+      grid-area: 1 / 1;
+      animation: lyric 11.2s cubic-bezier(.45, 0, .2, 1) infinite;
     }
-    .track { animation: descend 12s linear infinite }
-    .message { padding-bottom: .55em }
+    /* Four staggered lines share the same path and pause in focus. */
+    p:nth-child(1) { animation-delay: -5.6s }
+    p:nth-child(2) { animation-delay: -2.8s }
+    p:nth-child(3) { animation-delay: 0s }
+    p:nth-child(4) { animation-delay: -8.4s }
   }
-  code span + span::before { content: "\A" }
-  code .keyword { color: #ff7196 }
-  @media (prefers-reduced-motion: reduce) { code::after { animation: none } }
-  @media (orientation: landscape) and (max-height: 540px) {
-    main { grid-template-columns: 54% 46%; padding: 6px 0; gap: 4px 0; align-items: center }
-    video { height: calc(100svh - 160px) }
+  @keyframes shimmer {
+    from { opacity: .12; transform: translateY(6px) scale(.6) }
+    to { opacity: .85; transform: translateY(-8px) scale(1) }
+  }
+  @keyframes heartbeat {
+    0%, 45%, 100% { transform: scale(1) }
+    15% { transform: scale(1.18) }
+    28% { transform: scale(1.05) }
+  }
+  @keyframes lyric {
+    0%, 12% { opacity: 0; transform: translateY(-3.1em) scale(.76) }
+    25%, 37% { opacity: .54; transform: translateY(-1.65em) scale(.86) }
+    50%, 62% {
+      opacity: 1; transform: translateY(0) scale(1);
+      color: #fff1d9; text-shadow: 0 0 .55em #ff465d, 0 0 1em #ff143ca6;
+    }
+    75%, 87% { opacity: .54; transform: translateY(1.65em) scale(.86) }
+    100% { opacity: 0; transform: translateY(3.1em) scale(.76) }
+  }
+  @media (max-height: 540px) {
+    main { gap: 6px; padding-block: 6px }
+    .bouquet { height: max(115px, calc(100svh - 188px)) }
     h1 { font-size: 30px }
-    footer { grid-column: 2; grid-row: 1 / 4 }
-    section { font-size: clamp(14px, 2.4vw, 18px) }
-    footer { width: 94%; font-size: min(1.78vw, 12px); padding: 6px }
+    section { font-size: 16px }
   }
 </style>
+</head>
+<body>
 <main>
-  <video muted playsinline preload="auto" aria-label="Kupu-kupu biru dan lili merah marun yang mekar"></video>
-  <h1>Lorem ipsum <svg viewBox="0 0 11 9" aria-hidden="true"><path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"/></svg></h1>
-  <section aria-label="Ucapan">
-    <div class="track">
-      <div class="message">
-        <p>Lorem ipsum dolor sit amet,</p>
-        <p>consectetur adipiscing elit, sed do</p>
-        <p>eiusmod tempor incididunt ut labore</p>
-        <p>et dolore magna aliqua.</p>
-      </div>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="bouquet" role="img" aria-label="Kupu-kupu biru terbang mengitari lili merah yang mekar">
+    <video id="intro" muted playsinline preload="auto" aria-hidden="true"></video>
+    <video id="orbit" muted playsinline loop preload="auto" aria-hidden="true"></video>
+  </div>
+  <header>
+    <h1>Lorem ipsum</h1>
+    <div class="divider" aria-hidden="true">
+      <svg viewBox="0 0 11 9"><path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"/></svg>
     </div>
+  </header>
+  <section aria-label="Ucapan">
+    <p>Lorem ipsum dolor sit amet,</p>
+    <p>consectetur adipiscing elit,</p>
+    <p>sed do eiusmod tempor incididunt</p>
+    <p>ut labore et dolore magna aliqua.</p>
   </section>
-  <footer aria-hidden="true">
-    <div class="status">bloom.py <progress max="100" value="0"></progress><span>0%</span></div>
-    <code></code>
-  </footer>
 </main>
 <script>
-  const video = document.querySelector('video');
-  const bar = document.querySelector('progress');
-  const percent = document.querySelector('.status span');
-  const terminal = document.querySelector('code');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function progress(value) {
-    bar.value = value;
-    percent.textContent = value + '%';
+  const stars = document.querySelector('.stars');
+  for (let i = 0; i < 48; i++) {
+    const star = document.createElement('i');
+    // Scatter the lights along the sides, clear of the text.
+    const x = Math.random() * 30;
+    star.style.left = (i % 2 ? x : 99 - x) + '%';
+    star.style.top = Math.random() * 75 + '%';
+    star.style.animationDelay = -Math.random() * 8 + 's';
+    stars.append(star);
   }
+
+  const intro = document.querySelector('#intro');
+  const orbit = document.querySelector('#orbit');
+
   function showBloom() {
-    video.removeAttribute('src');
-    video.poster = 'poster.png';
-    video.load();
-    progress(100);
+    intro.removeAttribute('src');
+    intro.poster = 'poster.png';
+    intro.load();
   }
 
-  // Cuplikan Python untuk efek visual terminal.
-  const python = [
-    'import random',
-    'import lily_bloom as lily',
-    'from pygame import display',
-    'def bloom():',
-    '    random.seed(12)',
-    '    lily.np.random.seed(12)',
-    '    lily.SHOW_HINT = False',
-    '    size = (960, 816)',
-    '    app = lily.App(size)',
-    '    fps = 24',
-    '    dt = 1 / fps',
-    '    frames = 19 * fps + 1',
-    '    for i in range(frames):',
-    '        t = i / fps',
-    '        lily.pygame.event.pump()',
-    '        app.frame(t, dt)',
-    '        display.flip()',
-    '        app.clock.tick(fps)',
-    '    image = lily.pygame.image',
-    '    file = "poster.png"',
-    '    image.save(app.screen, file)',
-    'if __name__ == "__main__":',
-    '    bloom()'
-  ];
-  let step = 0;
-  function appendLine() {
-    const line = document.createElement('span');
-    line.textContent = python[step];
-    if (/^\s*(import|from|def|for|if) /.test(line.textContent)) line.className = 'keyword';
-    if (terminal.childElementCount === 4) terminal.firstElementChild.remove();
-    terminal.append(line);
-    step = (step + 1) % python.length;
-  }
-  for (let i = 0; i < 4; i++) appendLine();
-
-  if (reduced) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     showBloom();
   } else {
-    video.ontimeupdate = () => {
-      if (video.duration) progress(Math.floor(100 * video.currentTime / video.duration));
+    // Buffer the flight during the opening. Keep the last bloom visible until playback starts.
+    intro.onplaying = () => {
+      if (!orbit.src) orbit.src = 'orbit.mp4';
     };
-    video.onended = () => progress(100);
-    video.onerror = showBloom;
-    video.src = 'lily.mp4';
-    video.play().catch(showBloom);
-
-    const track = document.querySelector('.track');
-    const copy = track.firstElementChild.cloneNode(true);
-    copy.setAttribute('aria-hidden', 'true');
-    track.append(copy);
-
-    setInterval(appendLine, 65);
+    intro.onended = () => orbit.play().catch(showBloom);
+    orbit.onplaying = () => orbit.classList.add('playing');
+    intro.onerror = showBloom;
+    intro.src = 'lily.mp4';
+    intro.play().catch(showBloom);
   }
 </script>
+</body>
 </html>

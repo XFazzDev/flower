@@ -93,8 +93,8 @@ LEAF_LENGTH = 150                # leaf length in pixels
 SPRIGS = 14                      # sprays of tiny star flowers that fill the gaps in the bouquet
 LOW_SPRIGS = 5                   # ... and low ones that bloom between the leaves
 SPRIG_SIZE = 16                  # radius of one tiny flower in pixels
-# Lily colors: "white" = white petals with a blue throat,
-#              "blue"  = blue petals fading to white at the tips.
+# Original style keys select two gradients: "white" has a bright scarlet face,
+# "blue" keeps a deeper ruby tone until the tips.
 LILY_COLORS = {"white": 0.5, "blue": 0.5}
 
 # Intro: one bud waits, a butterfly lands on it, sparks fly out
@@ -137,9 +137,9 @@ GLOW = True
 GLOW_PASSES = 1                  # stronger glow = more passes (the dots stay sharper with 1)
 BACKGROUND = (0, 0, 0)
 
-# Color palette (RGB): white, blue and orange, plus green for stems and leaves.
+# Color palette (RGB). The butterfly keeps its original blues.
 PALETTE = {
-    "maroon": (145, 5, 43),
+    "maroon": (148, 0, 24),
     "white": (246, 248, 255),
     "blue": (64, 132, 255),
     "sky": (150, 205, 255),      # light blue (butterfly spots, stamens, sparks)
@@ -190,7 +190,9 @@ def _base_colors():
         for m in range(MIX_STEPS):
             col = tint if c == WHITE else white + (tint - white) * m / (MIX_STEPS - 1)
             if c == MAROON:
-                col = tint + np.array([97, 66, 54]) * (1 - m / (MIX_STEPS - 1))
+                # Keep the red channel strong across the middle of the petal.
+                depth = m / (MIX_STEPS - 1)
+                col = tint + np.array([107, 38, 22]) * (1 - depth ** 2)
             if c == GREEN:
                 col = col * GREEN_BRIGHTNESS
             table[c * MIX_STEPS + m] = col
@@ -343,13 +345,13 @@ class PetalGrid:
         # only the tip curls back a little (like an Asiatic lily in a bouquet)
         self.theta_open = (0.3 + 1.0 * smooth_arr((U - 0.02) / 0.4)
                            + 0.42 * np.clip((U - 0.58) / 0.42, 0, 1) ** 1.6)
-        # color: how blue each point is (0 = white, 1 = full blue), closed and open
+        # color: depth of red (0 = scarlet, 1 = maroon), closed and open
         midrib = np.exp(-(VV / 0.16) ** 2) * np.clip(1 - UU / 0.8, 0, 1) * 0.35
         self.mix = {
             "blue": (np.clip(0.95 - 0.5 * UU, 0.3, 1),
-                     np.clip(1.15 - 0.95 * UU ** 1.1, 0.12, 1)),                # white tips
+                     np.clip(1.15 - 0.95 * UU ** 1.1, 0.12, 1)),                # bright tips
             "white": (np.clip(0.65 * (1 - UU) ** 1.4 + 0.05 + midrib, 0, 1),
-                      np.clip(np.clip(1 - UU / 0.4, 0, 1) ** 1.3 * 0.85 + midrib, 0, 1)),  # blue throat
+                      np.clip(np.clip(1 - UU / 0.4, 0, 1) ** 1.3 * 0.85 + midrib, 0, 1)),  # deep throat
         }
         # surface detail: soft throat, fine parallel veins, a dotted midrib, darker rim
         shade = 0.66 + 0.34 * np.clip(UU / 0.28, 0, 1)
@@ -503,7 +505,7 @@ def build_lily(progress, t, lily, g):
         n_line, n_anth = 7 * ns, anth.shape[0] * anth.shape[1]
         pts.append(extra)
         nrm.append(np.broadcast_to(Z, extra.shape))
-        codes.append(np.concatenate([np.full(n_line, color_code(SKY, MIX_STEPS - 1)),
+        codes.append(np.concatenate([np.full(n_line, color_code(ORANGE, 2)),
                                      np.full(n_anth, color_code(ORANGE, MIX_STEPS - 1)),
                                      np.full(len(stig), color_code(WHITE, 0))]))
         shades.append(np.concatenate([np.full(n_line, 0.55), np.full(n_anth + len(stig), 1.0)]))
@@ -867,13 +869,13 @@ class Lily:
         P = P @ R.T
         N = N @ R.T
         light = 0.42 + 0.58 * np.abs(N @ LIGHT)
-        lit = (light * S) ** 0.85 * 1.07
+        lit = (light * S) ** 0.85 * 1.18
         back = (kind != 1) & (N[:, 2] < 0)              # the outer (back) face of a petal
         lit = np.where(back, lit * 0.8, lit)            # ... is a little darker
         spot = (kind == 2) & ~back
         if spot.any():
-            code = np.where(spot, color_code(NAVY, MIX_STEPS - 1), code)
-            S = np.where(spot, 0.95, S)
+            code = np.where(spot, color_code(MAROON, MIX_STEPS - 1), code)
+            S = np.where(spot, 0.38, S)
         S = np.where(kind == 3, 0.8, S)
         detail = spot | (kind == 3)
         kind = np.where(detail, 1, np.where(kind == 2, 0, kind))
@@ -1412,6 +1414,8 @@ BRAILLE_BITS = ((0x01, 0x08), (0x02, 0x10), (0x04, 0x20), (0x40, 0x80))
 
 # ---------------------------------------------------------------------------
 class App:
+    butterfly_class = Butterfly
+
     def __init__(self, size=None):
         os.environ.setdefault("SDL_VIDEO_CENTERED", "1")
         pygame.init()
@@ -1501,7 +1505,7 @@ class App:
             style = random.choice(("white", "blue")) if kind == "bud" else styles.pop()
             lilies.append(Lily(x, y, kind, facing, tilt, style, i * SPAWN_INTERVAL, back))
         self.lilies = lilies
-        self.butterfly = Butterfly()
+        self.butterfly = self.butterfly_class()
         self.bursts = []
         self.swirls = []
         self.hero = None
