@@ -4,89 +4,99 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Untukmu ♥</title>
 <style>
+  @font-face { font-family: Pixel; src: url(pixel.ttf); font-display: swap }
   * { box-sizing: border-box }
-  body { margin: 0; background: black; color: #ffe6df; text-align: center }
+  body { margin: 0; background: #000; color: #ffe5e6; font-family: Pixel, monospace }
   main {
-    height: 100vh; height: 100svh; min-height: 300px;
     display: grid; justify-items: center; align-content: center;
-    grid-template-rows: auto min(58svh, 85vw, 816px) auto auto;
-    gap: clamp(8px, 2vh, 26px);
+    min-height: 100svh; padding: 16px 0; gap: clamp(10px, 2svh, 24px);
   }
-  h1 { font: italic normal clamp(36px, min(13vw, 8vh), 84px)/1 Georgia, serif; margin: 0 }
-  h1::after { content: "♥"; font: 0.31em serif; color: #d95575; vertical-align: super; margin-left: .35em }
-  video { width: 100%; height: 100%; object-fit: contain }
-  .message {
-    width: min(92vw, 720px); overflow: hidden;
-    mask-image: linear-gradient(90deg, transparent, black 9% 91%, transparent);
-    font: clamp(18px, 3vw, 25px)/1.5 Georgia, serif; color: #ffc3cd;
+  h1 { margin: 0; font: 400 clamp(36px, min(13vw, 7svh), 74px)/1 Pixel, monospace }
+  svg { width: .52em; fill: #d83158; vertical-align: .08em }
+  video { display: block; width: 100%; height: min(84vw, 51svh, 816px); object-fit: contain }
+  section { width: 96%; text-align: center; font-size: clamp(16px, min(4.65vw, 3svh), 26px) }
+  p { margin: 0; line-height: 1.36; color: #ffc1cf; text-wrap: balance }
+  p:first-child { color: #fff0ec; font-size: 1.15em; margin-bottom: .2em }
+  footer {
+    width: min(88vw, 460px); padding: 12px 14px; border: 1px solid #572332;
+    background: #11070b; color: #ff96ad; font: clamp(11px, 3vw, 14px)/1.65 monospace;
   }
-  .track { display: flex; width: max-content; animation: scroll 24s linear infinite paused }
-  .playing .track { animation-play-state: running }
-  p { margin: 0; white-space: nowrap; min-width: min(92vw, 720px) }
-  p::after { content: "✦"; padding: 0 1.6em; color: #c34b69 }
-  @keyframes scroll { to { transform: translateX(-50%) } }
-  button {
-    width: 44px; height: 44px; margin: 0 4px; cursor: pointer;
-    border: 1px solid #66303d; background: #18090e; color: #ffb1c0; border-radius: 50%;
+  .status { display: flex; align-items: center; gap: 1ch; color: #f1c3c9 }
+  progress { flex: 1; min-width: 0; height: 7px; accent-color: #d83158 }
+  code::before { content: '> '; color: #df4468 }
+  code::after { content: '▋'; animation: blink 1s steps(2) infinite }
+  @keyframes blink { 50% { opacity: 0 } }
+  @keyframes descend { from { opacity: 0; transform: translateY(-.8em) } }
+  @media (prefers-reduced-motion: no-preference) {
+    p { animation: descend 1s ease-out backwards }
+    p:nth-child(2) { animation-delay: 3s }
+    p:nth-child(3) { animation-delay: 6s }
+    p:nth-child(4) { animation-delay: 9s }
   }
-  button:hover, button:focus-visible { background: #642039 }
-  svg { vertical-align: middle; width: 18px; height: 18px; fill: currentColor }
-  .pause, .playing .play { display: none }
-  .playing .pause { display: inline }
-  .still .message { mask-image: none }
-  .still .track { animation: none; width: auto }
-  .still p { white-space: normal }
-  .still p::after, .still p + p { display: none }
-  @media (max-height: 500px) {
-    main { grid-template-rows: auto 45svh auto auto; gap: 6px }
+  @media (prefers-reduced-motion: reduce) { code::after { animation: none } }
+  @media (orientation: landscape) and (max-height: 540px) {
+    main { grid-template-columns: 45% 55%; gap: 6px 0; align-items: center }
+    video { grid-column: 1; grid-row: 1 / 4; height: 85svh }
+    section { font-size: clamp(14px, 2.4vw, 18px) }
+    footer { width: 94%; font-size: 11px; padding: 6px }
   }
 </style>
 <main>
-  <h1>Untukmu</h1>
-  <video muted playsinline loop poster="poster.png" src="lily.mp4" aria-label="Kupu-kupu biru hinggap dan bunga lili merah marun bermekaran"></video>
-  <div class="message">
-    <div class="track">
-      <p>Selamat ulang tahun, Sayang! Semoga hari-harimu dipenuhi tawa, pelukan hangat, dan kejutan kecil yang kamu suka.</p>
-    </div>
-  </div>
-  <div>
-    <button id="toggle" aria-label="Putar" title="Putar">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M6 3v18l15-9z"/><path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
-    </button>
-    <button id="reset" aria-label="Ulangi" title="Ulangi">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-  </div>
+  <h1>Untukmu <svg viewBox="0 0 11 9" aria-hidden="true"><path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"/></svg></h1>
+  <video muted playsinline preload="auto" aria-label="Kupu-kupu biru dan lili merah marun yang mekar"></video>
+  <section aria-label="Ucapan">
+    <p>Selamat ulang tahun, Sayang!</p>
+    <p>Semoga hari-harimu dipenuhi tawa,</p>
+    <p>pelukan hangat, dan kejutan kecil</p>
+    <p>yang kamu suka.</p>
+  </section>
+  <footer aria-hidden="true">
+    <div class="status">lily.exe <progress max="100" value="0"></progress><span>0%</span></div>
+    <code></code>
+  </footer>
 </main>
 <script>
   const video = document.querySelector('video');
-  const toggle = document.querySelector('#toggle');
-  const track = document.querySelector('.track');
-  const copy = track.firstElementChild.cloneNode(true);
-  copy.setAttribute('aria-hidden', 'true');
-  track.append(copy);
+  const bar = document.querySelector('progress');
+  const percent = document.querySelector('.status span');
+  const terminal = document.querySelector('code');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function play() {
-    video.play().catch(() => {
-      if (video.paused) document.body.classList.add('still');
-    });
+  function progress(value) {
+    bar.value = value;
+    percent.textContent = value + '%';
   }
-  video.onplaying = () => {
-    document.body.classList.remove('still');
-    document.body.classList.add('playing');
-    toggle.setAttribute('aria-label', toggle.title = 'Jeda');
-  };
-  video.onpause = () => {
-    document.body.classList.remove('playing');
-    toggle.setAttribute('aria-label', toggle.title = 'Putar');
-  };
-  toggle.onclick = () => video.paused ? play() : video.pause();
-  document.querySelector('#reset').onclick = () => {
-    video.currentTime = 0;
-    for (const animation of track.getAnimations()) animation.currentTime = 0;
-    play();
-  };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('still');
-  else play();
+  function showBloom() {
+    video.removeAttribute('src');
+    video.poster = 'poster.png';
+    video.load();
+    progress(100);
+  }
+
+  if (reduced) {
+    showBloom();
+    terminal.textContent = 'bloom.complete()';
+  } else {
+    video.ontimeupdate = () => {
+      if (video.duration) progress(Math.floor(100 * video.currentTime / video.duration));
+    };
+    video.onended = () => progress(100);
+    video.onerror = showBloom;
+    video.src = 'lily.mp4';
+    video.play().catch(showBloom);
+
+    const commands = ['load("maroon_lily")', 'butterfly.land()', 'petals.open()', 'bloom.complete()'];
+    const wishes = ['send("pelukan hangat")', 'save("senyummu")', 'love.repeat()'];
+    let wish = 0;
+    function type(line, count = 0) {
+      terminal.textContent = line.slice(0, count);
+      if (count < line.length) {
+        setTimeout(() => type(line, count + 1), 92);
+      } else {
+        setTimeout(() => type(commands.shift() || wishes[wish++ % wishes.length]), 3000);
+      }
+    }
+    type(commands.shift());
+  }
 </script>
 </html>

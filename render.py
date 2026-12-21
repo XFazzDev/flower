@@ -1,4 +1,4 @@
-"""Render one deterministic greeting loop using the original Pygame scene."""
+"""Render a greeting ending at full bloom using the original Pygame scene."""
 import os
 import random
 import subprocess
@@ -22,9 +22,10 @@ def render():
         "-movflags", "+faststart", "lily.mp4",
     ]
     with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
-        for frame in range(round((app.cycle_len + lily.FADE_TIME) * fps)):
+        last_frame = 19 * fps
+        for frame in range(last_frame + 1):
             app.frame(frame / fps, 1 / fps)
-            if frame == 19 * fps:
+            if frame == last_frame:
                 lily.pygame.image.save(app.screen, "poster.png")
             encoder.stdin.write(lily.pygame.image.tostring(app.screen, "RGB"))
     if encoder.returncode:
