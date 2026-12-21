@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lorem ipsum ♥</title>
+<title>Dear Raka ♥</title>
 <style>
   @font-face { font-family: Pixel; src: url(pixel.ttf); font-display: swap }
   * { box-sizing: border-box }
@@ -30,7 +30,7 @@
   .bouquet {
     display: grid;
     width: 100%;
-    height: min(84vw, 58svh, 816px);
+    height: min(84vw, 50svh, 816px);
     mix-blend-mode: screen;
   }
   video {
@@ -64,18 +64,28 @@
   .divider::after { transform: scaleX(-1) }
   .divider svg { width: 1.2em; fill: #ff324b; filter: drop-shadow(0 0 6px #ff143caa) }
   section {
-    width: min(98%, 24em);
-    height: 4.5em;
+    width: min(92%, 32em);
+    height: 24svh;
+    padding-inline: .5em;
+    text-align: left;
+    overflow-anchor: none;
     overflow-y: auto;
     overscroll-behavior-y: contain;
     scrollbar-width: thin;
     scrollbar-color: #d76976 #451020;
     scrollbar-gutter: stable both-edges;
-    font-size: clamp(15px, min(5vw, 3svh), 30px);
+    font-size: clamp(15px, min(4.8vw, 2.8svh), 24px);
     line-height: 1.5;
   }
   section:focus-visible { outline: 1px solid #fd925d; outline-offset: 2px }
-  p { margin: 0; color: #ffc2ba; text-wrap: balance }
+  p { margin: 0; color: #ffc2ba }
+  p + p { margin-top: .85em }
+  em { color: #fff0dc; text-shadow: 0 0 .5em #e83d5877 }
+  .cursor {
+    display: inline-block; width: 0; height: 1em; vertical-align: middle;
+    border-left: 2px solid #ff899a; margin-right: -2px; animation: blink .8s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0 } }
   .stars { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden }
   .stars i {
     position: absolute;
@@ -107,7 +117,7 @@
     main { gap: 6px; padding-block: 6px }
     .bouquet { height: max(115px, calc(100svh - 188px)) }
     h1 { font-size: 30px }
-    section { font-size: 16px }
+    section { font-size: 16px; height: 5em }
   }
 </style>
 </head>
@@ -119,16 +129,23 @@
     <video id="orbit" muted playsinline loop preload="auto" aria-hidden="true"></video>
   </div>
   <header>
-    <h1>Lorem ipsum</h1>
+    <h1>Dear Raka</h1>
     <div class="divider" aria-hidden="true">
       <svg viewBox="0 0 11 9"><path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"/></svg>
     </div>
   </header>
   <section tabindex="0" aria-label="Ucapan, gulir untuk membaca">
-    <p>Lorem ipsum dolor sit amet,</p>
-    <p>consectetur adipiscing elit,</p>
-    <p>sed do eiusmod tempor incididunt</p>
-    <p>ut labore et dolore magna aliqua.</p>
+    <p><em>people come and go, and i think that's just how life works. ka</em></p>
+    <p>selalu ada alasan mengapa tuhan mempertemukan kita dengan seseorang. entah karena kehadirannya membawa perubahan dalam hidup kita, atau justru tanpa kita sadari, kehadiran kita yang membawa arti dalam hidupnya.</p>
+    <p>nggak semua orang yang datang memang ditakdirkan untuk menetap. some are meant to stay, while others are only meant to teach us something, to leave us with lessons we might never have learned otherwise.</p>
+    <p>dan kalau pada akhirnya mereka harus pergi, nggak apa-apa. bukan berarti kehadiran mereka dulu nggak berarti, atau segala sesuatu yang pernah dilalui menjadi sia-sia. mungkin memang ada orang-orang yang cukup kita kenang, bukan untuk terus kita pertahankan. karena nggak semua yang kita sayang harus kita miliki selamanya.</p>
+    <p>at the end of the day, aku mengerti harus menerima bahwa setiap pertemuan punya waktunya sendiri, begitu juga setiap perpisahan.</p>
+    <p>but if u know ka, its funny when i try to distract myself on the game after having terrible day (losing you) but somehow it just makes me wanna cry even more. <em>raka, aku juga takut kehilangan, padahal enggak ada satupun didunia ini yang milikku.</em></p>
+    <p>sometimes i quietly hope you miss me too ka, even just a little. iknow you're busy with your own world, dan seseorang pilihan mu, aku juga engga bisa egois, u deserve all the love and happiness. <em>i love u more thank u know</em></p>
+    <p>dear raka, its okay to feel tired, its okay to feel fragile, to cry, to feel lost, to have bad days. Karena sekalipun pada hari hari seperti itu raka tetap seseorang yang begitu <em>istimewa.</em></p>
+    <p>long life raka. may Allah protect us, may Allah bring you a future so full of gentleness that the difficult seasons of your past finally make sense</p>
+    <p>i hope life treats you kindly, and i hope you always find reasons to smile, even on your hardest day. because no matter what, i just want to see you happy ka</p>
+    <p><em>semoga kali ini, bahagia raka enggak sekedar singgah ya. .</em></p>
   </section>
 </main>
 <script>
@@ -143,6 +160,44 @@
     stars.append(star);
   }
 
+  async function typeLetter(letter) {
+    const paragraphs = [...letter.querySelectorAll('p')];
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    for (const paragraph of paragraphs) paragraph.hidden = true;
+
+    // Let the reader scroll back. Resume following when they return to the bottom.
+    let follow = true;
+    let lastTop = 0;
+    letter.addEventListener('scroll', () => {
+      if (letter.scrollTop < lastTop) follow = false;
+      if (letter.scrollHeight - letter.scrollTop - letter.clientHeight < 3) follow = true;
+      lastTop = letter.scrollTop;
+    });
+
+    for (const paragraph of paragraphs) {
+      const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+      const parts = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        parts.push([node, node.data]);
+        node.data = '';
+      }
+      paragraph.hidden = false;
+      for (const [node, text] of parts) {
+        node.after(cursor);
+        for (const character of text) {
+          node.appendData(character);
+          if (follow) letter.scrollTop = letter.scrollHeight;
+          await wait(character === '.' ? 155 : character === ',' ? 75 : 24);
+        }
+      }
+      await wait(320);
+    }
+    cursor.remove();
+  }
+
   const intro = document.querySelector('#intro');
   const orbit = document.querySelector('#orbit');
 
@@ -155,6 +210,7 @@
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     showBloom();
   } else {
+    typeLetter(document.querySelector('section'));
     // Buffer the flight during the opening. Keep the last bloom visible until playback starts.
     intro.onplaying = () => {
       if (!orbit.src) orbit.src = 'orbit.mp4';
