@@ -1,20 +1,8 @@
 # Untukmu
 
-Buket lili 3D berbasis Three.js. Kelopak mekar bertahap, lalu kupu-kupu terus terbang. Gerakkan kursor atau usap buket untuk mengubah sudut pandang. Ketuk buket untuk memunculkan hati dari percikan cahaya. Mode pengurangan gerakan menampilkan bunga mekar dan teks statis.
+Buka `index.html` di browser. Ubah teks pada empat elemen `<p>` untuk mengganti ucapan yang dapat digulir manual. Untuk hosting statis ikuti perintah build di `vercel.json`. Font Pixelify Sans disertakan dengan lisensi OFL.
 
-## Menjalankan halaman
-
-Dari direktori proyek jalankan `python -m http.server 8000` dan buka `http://localhost:8000`. Versi 3D memerlukan WebGL 2 dan HTTP atau HTTPS untuk memuat modul JavaScript. Ubah judul di `<h1>` dan empat baris ucapan di `<p>` dalam `index.html`. Untuk hosting statis ikuti perintah build di `vercel.json`.
-
-Three.js 0.180.0 disertakan di `vendor/` bersama lisensi MIT. Pixelify Sans disertakan dengan lisensi OFL. Tidak ada dependensi eksternal yang perlu diunduh saat membuka halaman.
-
-## Animasi cadangan
-
-Ketika WebGL 2 tidak tersedia atau halaman dibuka langsung dari berkas, halaman memutar adaptasi [ASCII Lily Bloom](https://github.com/lumeirene/ascii-lily-bloom) karya lumeirene (MIT). Pembukaan 19 detik (`lily.mp4`) diputar sekali, disusul siklus 18 detik (`orbit.mp4`). Untuk membuat ulang kedua video dan poster, instal dependensi dari `requirements.txt` dan FFmpeg dengan libx264, lalu jalankan `python render.py`.
-
-## Mengembalikan versi sebelumnya
-
-Cabang `backup/ruby-1a96dac` menyimpan versi sebelum pembaruan 3D. Untuk memulihkannya dari direktori utama pada cabang kerja yang bersih, ambil cabang cadangan dengan `git fetch origin backup/ruby-1a96dac`, lalu jalankan `git restore --source=FETCH_HEAD --staged --worktree -- .`. Periksa `git diff --cached --stat` sebelum membuat commit pemulihan. Langkah ini mengganti seluruh berkas terlacak dengan versi cadangan.
+Adaptasi [ASCII Lily Bloom](https://github.com/lumeirene/ascii-lily-bloom) karya lumeirene (MIT). Halaman web memutar pembukaan 19 detik (`lily.mp4`) sekali. Setelah lili mekar, kupu-kupu terus mengitari buket dalam siklus 18 detik (`orbit.mp4`). Muat ulang untuk mengulang pembukaan. Mode pengurangan gerakan menampilkan poster dan teks statis. Versi Python tetap membuat rangkaian acak tanpa teks berjalan. Untuk membuat ulang kedua video dan poster, instal dependensi dari `requirements.txt` dan FFmpeg dengan libx264, lalu jalankan `python render.py`.
 
 ## Dokumentasi asli
 

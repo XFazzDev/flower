@@ -1,1 +1,1 @@
-{"framework": null, "installCommand": "", "buildCommand": "mkdir -p dist && cp -R vendor garden.js index.html lily.mp4 orbit.mp4 poster.png pixel.ttf OFL.txt LICENSE dist/", "outputDirectory": "dist"}
+{"framework": null, "installCommand": "", "buildCommand": "mkdir -p dist && cp index.html lily.mp4 orbit.mp4 poster.png pixel.ttf OFL.txt LICENSE dist/", "outputDirectory": "dist"}

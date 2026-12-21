@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c0209">
-<link rel="icon" href="data:,">
 <title>Lorem ipsum ♥</title>
 <style>
   @font-face { font-family: Pixel; src: url(pixel.ttf); font-display: swap }
@@ -26,69 +24,35 @@
     min-height: 100vh;
     min-height: 100svh;
     padding-block: 2svh;
-    gap: clamp(9px, 1.65svh, 24px);
-    overflow: hidden;
-    background:
-      radial-gradient(ellipse 46% 42% at 50% 38%, #65102188, transparent),
-      radial-gradient(ellipse 75% 78% at 50% 41%, #300419, #130410 57%, #040107);
+    gap: clamp(12px, 2.6svh, 32px);
+    background: radial-gradient(ellipse 55% 58% at 50% 42%, #37050d, #120207 65%, transparent);
   }
   .bouquet {
     display: grid;
-    position: relative;
-    width: min(100%, 81svh, 1150px);
-    height: min(102vw, 61svh, 860px);
-    min-width: 0;
+    width: 100%;
+    height: min(84vw, 58svh, 816px);
+    mix-blend-mode: screen;
   }
-  .bouquet::before, .bouquet::after {
-    content: "";
-    position: absolute;
-    inset: 6% 0 auto;
-    margin: auto;
-    height: 83%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    border: 1px solid #faaa6357;
-    box-shadow: 0 0 26px #ff4c2526, inset 0 0 22px #ff573018;
-    mask-image: linear-gradient(black, #0007 65%, transparent);
-    pointer-events: none;
-  }
-  .bouquet::after {
-    height: 87%; top: 4%;
-    border: 1px dotted #ffb45877;
-    box-shadow: none;
-  }
-  .crown {
-    position: absolute;
-    top: 5%; left: 50%;
-    width: clamp(66px, 11svh, 104px);
-    transform: translate(-50%, -50%);
-    fill: #ffda93;
-    filter: drop-shadow(0 0 5px #ff743a);
-    pointer-events: none;
-  }
-  canvas { position: relative; z-index: 1; touch-action: pan-y; cursor: pointer }
-  canvas, video {
+  video {
     grid-area: 1 / 1;
     width: 100%;
     height: 100%;
     min-height: 0;
     object-fit: contain;
   }
-  video { mix-blend-mode: screen }
   #orbit { opacity: 0 }
   #orbit.playing { opacity: 1 }
   h1 {
     margin: 0;
     font: 400 clamp(32px, min(13vw, 7.4svh), 80px)/1.1 Pixel, monospace;
-    letter-spacing: -.015em;
-    text-shadow: 0 2px #7a112a, 0 0 .48em #ff534a73;
+    text-shadow: 0 0 .5em #ff304664;
   }
   .divider {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: .8em;
-    margin: 1.4svh auto .2svh;
+    gap: .7em;
+    margin: 1.4svh auto 1svh;
     color: #ffb776;
   }
   .divider::before, .divider::after {
@@ -100,10 +64,17 @@
   .divider::after { transform: scaleX(-1) }
   .divider svg { width: 1.2em; fill: #ff324b; filter: drop-shadow(0 0 6px #ff143caa) }
   section {
-    width: 100%;
+    width: min(98%, 24em);
+    height: 4.5em;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d76976 #451020;
+    scrollbar-gutter: stable both-edges;
     font-size: clamp(15px, min(5vw, 3svh), 30px);
     line-height: 1.5;
   }
+  section:focus-visible { outline: 1px solid #fd925d; outline-offset: 2px }
   p { margin: 0; color: #ffc2ba; text-wrap: balance }
   .stars { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden }
   .stars i {
@@ -114,48 +85,14 @@
     box-shadow: 0 0 6px #ff4e23;
     opacity: .5;
   }
-  .stars .petal {
-    position: absolute;
-    width: var(--size); height: calc(.58 * var(--size));
-    border-radius: 88% 10% 75% 12%;
-    background: radial-gradient(ellipse at 80% 80%, #570013, #b10625 55%, #ff6552 98%);
-    box-shadow: inset 1px 1px 1px #ffd49177, 0 0 15px #ff314933;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .stars .petal { display: none }
-    canvas { cursor: default }
-  }
-  @keyframes drift {
-    0% { transform: translate3d(-2vw,-10vh,0) rotate(15deg) rotateX(5deg) }
-    35% { transform: translate3d(6vw,32vh,0) rotate(145deg) rotateX(165deg) }
-    70% { transform: translate3d(-4vw,74vh,0) rotate(245deg) rotateX(295deg) }
-    100% { transform: translate3d(1vw,110vh,0) rotate(410deg) rotateX(490deg) }
-  }
   .stars i:nth-child(5n) {
-    width: 8px;
-    height: 11px;
-    clip-path: polygon(50% 0, 62% 40%, 100% 50%, 62% 60%, 50% 100%, 38% 60%, 0 50%, 38% 40%);
-  }
-  .stars i:nth-child(7n) {
-    width: 5px; height: 5px;
-    filter: blur(2px);
-    background: #fc512c;
-    box-shadow: 0 0 12px #ff784c;
+    width: 9px;
+    height: 9px;
+    clip-path: polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .stars .petal { animation: drift linear infinite }
     .stars i { animation: shimmer 4s ease-in-out infinite alternate }
     .divider svg { animation: heartbeat 2.8s ease-in-out infinite }
-    section { display: grid; align-items: center; height: 5.6em; overflow: hidden }
-    p {
-      grid-area: 1 / 1;
-      animation: lyric 11.2s cubic-bezier(.45, 0, .2, 1) infinite;
-    }
-    /* Four staggered lines share the same path and pause in focus. */
-    p:nth-child(1) { animation-delay: -5.6s }
-    p:nth-child(2) { animation-delay: -2.8s }
-    p:nth-child(3) { animation-delay: 0s }
-    p:nth-child(4) { animation-delay: -8.4s }
   }
   @keyframes shimmer {
     from { opacity: .12; transform: translateY(6px) scale(.6) }
@@ -166,19 +103,9 @@
     15% { transform: scale(1.18) }
     28% { transform: scale(1.05) }
   }
-  @keyframes lyric {
-    0%, 12% { opacity: 0; transform: translateY(-3.1em) scale(.76) }
-    25%, 37% { opacity: .54; transform: translateY(-1.65em) scale(.86) }
-    50%, 62% {
-      opacity: 1; transform: translateY(0) scale(1);
-      color: #fff1d9; text-shadow: 0 0 .55em #ff465d, 0 0 1em #ff143ca6;
-    }
-    75%, 87% { opacity: .54; transform: translateY(1.65em) scale(.86) }
-    100% { opacity: 0; transform: translateY(3.1em) scale(.76) }
-  }
   @media (max-height: 540px) {
     main { gap: 6px; padding-block: 6px }
-    .bouquet { height: max(138px, calc(100svh - 178px)) }
+    .bouquet { height: max(115px, calc(100svh - 188px)) }
     h1 { font-size: 30px }
     section { font-size: 16px }
   }
@@ -188,12 +115,6 @@
 <main>
   <div class="stars" aria-hidden="true"></div>
   <div class="bouquet" role="img" aria-label="Kupu-kupu biru terbang mengitari lili merah yang mekar">
-    <svg class="crown" viewBox="0 0 100 36" aria-hidden="true">
-      <path d="M50 0Q52 16 63 18Q52 20 50 36Q48 20 37 18Q48 16 50 0"/>
-      <path d="M22 12l4 7-4 7-4-7zM78 12l4 7-4 7-4-7z" fill="none" stroke="#ffbe76"/>
-      <circle cx="6" cy="21" r="1.6"/><circle cx="94" cy="21" r="1.6"/>
-    </svg>
-    <canvas aria-hidden="true"></canvas>
     <video id="intro" muted playsinline preload="auto" aria-hidden="true"></video>
     <video id="orbit" muted playsinline loop preload="auto" aria-hidden="true"></video>
   </div>
@@ -203,7 +124,7 @@
       <svg viewBox="0 0 11 9"><path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"/></svg>
     </div>
   </header>
-  <section aria-label="Ucapan">
+  <section tabindex="0" aria-label="Ucapan, gulir untuk membaca">
     <p>Lorem ipsum dolor sit amet,</p>
     <p>consectetur adipiscing elit,</p>
     <p>sed do eiusmod tempor incididunt</p>
@@ -212,28 +133,14 @@
 </main>
 <script>
   const stars = document.querySelector('.stars');
-  for (let i = 0; i < (innerWidth > 700 ? 152 : 56); i++) {
+  for (let i = 0; i < 48; i++) {
     const star = document.createElement('i');
     // Scatter the lights along the sides, clear of the text.
     const x = Math.random() * 30;
     star.style.left = (i % 2 ? x : 99 - x) + '%';
-    star.style.top = Math.random() * 98 + '%';
+    star.style.top = Math.random() * 75 + '%';
     star.style.animationDelay = -Math.random() * 8 + 's';
     stars.append(star);
-  }
-
-  for (let i = 0; i < 16; i++) {
-    const petal = document.createElement('span');
-    petal.className = 'petal';
-    const x = Math.random() * 26;
-    petal.style.top = '0';
-    petal.style.left = (i % 2 ? x : 99 - x) + '%';
-    petal.style.setProperty('--size', (8 + Math.random()*22) + 'px');
-    petal.style.animationDuration = (12 + Math.random()*15) + 's';
-    petal.style.animationDelay = -Math.random()*26 + 's';
-    petal.style.filter = i%4 === 0 ? 'blur(3px)' : 'none';
-    petal.style.opacity = .26 + Math.random()*.58;
-    stars.append(petal);
   }
 
   const intro = document.querySelector('#intro');
@@ -245,11 +152,10 @@
     intro.load();
   }
 
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const canvas = document.querySelector('canvas');
-  function fallback() {
-    canvas.remove();
-    if (reduced) return showBloom();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    showBloom();
+  } else {
+    // Buffer the flight during the opening. Keep the last bloom visible until playback starts.
     intro.onplaying = () => {
       if (!orbit.src) orbit.src = 'orbit.mp4';
     };
@@ -258,15 +164,6 @@
     intro.onerror = showBloom;
     intro.src = 'lily.mp4';
     intro.play().catch(showBloom);
-  }
-  canvas.addEventListener('webglcontextlost', fallback, {once:true});
-  if (location.protocol === 'file:') {
-    fallback();
-  } else {
-    import('./garden.js').then(({start}) => start(canvas, reduced)).catch(error => {
-      console.warn('Menggunakan animasi video cadangan.', error);
-      fallback();
-    });
   }
 </script>
 </body>
