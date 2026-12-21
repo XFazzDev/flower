@@ -1577,7 +1577,7 @@ class App:
             g_layer = D_GREEN + lily.layer * 0.02           # stems: one smooth bundle
             l_layer = D_GREEN + 1.0 + lily.layer * 0.5      # leaves lie in front of the stems
 
-            # thick round stem: thinner toward the flower, lit on one side, with a shine
+            # thick round stem: thinner toward the flower, softly shaded like the leaves
             stem, tang = st["stem"], st["tang"]
             nrm = np.stack([-tang[:, 1], tang[:, 0]], 1)
             nrm /= np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-9
@@ -1585,8 +1585,8 @@ class App:
             m = max(3, int(math.ceil(STEM_WIDTH * L.s / (0.7 * L.pitch))) + 1)
             o = np.linspace(-1, 1, m)[:, None]                   # -1 .. 1 across the stem
             round_ = np.sqrt(np.maximum(0.0, 1 - o * o))
-            light = np.minimum(1.0, (0.55 + 0.45 * round_) * (1.0 - 0.2 * o)
-                               + 0.25 * np.exp(-((o + 0.4) / 0.2) ** 2))     # shine on one side
+            # Keep stems below the white highlight threshold so they retain the leaf green.
+            light = 0.58 + 0.31 * round_
             off = o * (width / 2)[None, :]                       # (m, n)
             px = (stem[None, :, 0] + nrm[None, :, 0] * off).ravel()
             py = (stem[None, :, 1] + nrm[None, :, 1] * off).ravel()
