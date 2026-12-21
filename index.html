@@ -141,7 +141,7 @@
     <p>dan kalau pada akhirnya mereka harus pergi, nggak apa-apa. bukan berarti kehadiran mereka dulu nggak berarti, atau segala sesuatu yang pernah dilalui menjadi sia-sia. mungkin memang ada orang-orang yang cukup kita kenang, bukan untuk terus kita pertahankan. karena nggak semua yang kita sayang harus kita miliki selamanya.</p>
     <p>at the end of the day, aku mengerti harus menerima bahwa setiap pertemuan punya waktunya sendiri, begitu juga setiap perpisahan.</p>
     <p>but if u know ka, its funny when i try to distract myself on the game after having terrible day (losing you) but somehow it just makes me wanna cry even more. <em>raka, aku juga takut kehilangan, padahal enggak ada satupun didunia ini yang milikku.</em></p>
-    <p>sometimes i quietly hope you miss me too ka, even just a little. iknow you're busy with your own world, dan seseorang pilihan mu, aku juga engga bisa egois, u deserve all the love and happiness. <em>i love u more thank u know</em></p>
+    <p>sometimes i quietly hope you miss me too ka, even just a little. iknow you're busy with your own world, dan seseorang pilihan mu, aku juga engga bisa egois, u deserve all the love and happiness. <em>i love u more than u know</em></p>
     <p>dear raka, its okay to feel tired, its okay to feel fragile, to cry, to feel lost, to have bad days. Karena sekalipun pada hari hari seperti itu raka tetap seseorang yang begitu <em>istimewa.</em></p>
     <p>long life raka. may Allah protect us, may Allah bring you a future so full of gentleness that the difficult seasons of your past finally make sense</p>
     <p>i hope life treats you kindly, and i hope you always find reasons to smile, even on your hardest day. because no matter what, i just want to see you happy ka</p>
@@ -161,7 +161,7 @@
   }
 
   function typeLetter(letter) {
-    const phone = matchMedia("(max-width: 640px), (max-height: 500px) and (pointer: coarse)");
+    const charactersPerSecond = 220;
     const cursor = document.createElement('span');
     cursor.className = 'cursor';
     const parts = [];
@@ -187,7 +187,7 @@
       if (top < lastTop) follow = false;
       if (!follow && letter.scrollHeight - letter.clientHeight - top < 2) follow = true;
 
-      budget += elapsed * (phone.matches ? 110 : 220) / 1000;
+      budget += elapsed * charactersPerSecond / 1000;
       while (parts.length && budget >= 1) {
         const { paragraph, node, text } = parts[0];
         if (!node.length) {
