@@ -2,6 +2,8 @@
 
 Buka `index.html` di browser. Ubah isi surat pada elemen `<p>` dan gunakan `<em>` untuk penekanan. Seluruh isi surat langsung tersedia. Setelah jeda 1,5 detik, surat bergulir otomatis selama 45 detik. Sentuh surat atau gulir secara manual untuk menghentikan gulir otomatis. Untuk hosting statis ikuti perintah build di `vercel.json`. Font Changa disertakan dengan lisensi OFL.
 
+Musik latar menggunakan YouTube IFrame API dan memerlukan koneksi internet serta server HTTP atau HTTPS. Jika browser memblokir pemutaran otomatis, ketuk halaman atau pilih **Putar musik**. Jika pemutar gagal dimuat, tautan YouTube akan muncul.
+
 Adaptasi [ASCII Lily Bloom](https://github.com/lumeirene/ascii-lily-bloom) karya lumeirene (MIT). Halaman web memutar pembukaan 19 detik (`lily.mp4`) sekali. Setelah lili mekar, kupu-kupu terus mengitari buket dalam siklus 18 detik (`orbit.mp4`). Muat ulang untuk mengulang pembukaan. Mode pengurangan gerakan menampilkan poster dan teks statis. Versi Python tetap membuat rangkaian acak tanpa teks berjalan. Untuk membuat ulang kedua video dan poster, instal dependensi dari `requirements.txt` dan FFmpeg dengan libx264, lalu jalankan `python render.py`.
 
 ## Dokumentasi asli

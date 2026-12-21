@@ -114,6 +114,21 @@
     h1 { font-size: 26px }
     section { font-size: 16px; height: 5em }
   }
+  .music {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: 14px;
+    padding: 6px 14px;
+    min-height: 44px;
+    border: 1px solid #d7697666;
+    border-radius: 24px;
+    color: #ffdfd6;
+    background: #23060dde;
+    font: 15px Changa, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  #soundtrack { position: fixed; top: 0; left: 0; pointer-events: none; opacity: 0 }
 </style>
 </head>
 <body>
@@ -206,5 +221,61 @@
     intro.play().catch(showBloom);
   }
 </script>
+<div id="soundtrack" aria-hidden="true"></div>
+<button class="music" type="button" hidden>♪ Putar musik</button>
+<a class="music" href="https://youtu.be/AE005nZeF-A" target="_blank" rel="noopener" hidden>♪ YouTube</a>
+<script>
+  const musicButton = document.querySelector('button.music');
+  const musicLink = document.querySelector('a.music');
+  const song = 'AE005nZeF-A';
+  let player;
+  let started = false;
+
+  function musicUnavailable() {
+    clearTimeout(loadTimeout);
+    musicButton.hidden = true;
+    musicLink.hidden = false;
+    document.removeEventListener('click', startOnTap);
+  }
+
+  function startOnTap(event) {
+    if (event.target !== musicButton && !started) player.playVideo();
+  }
+
+  const loadTimeout = setTimeout(musicUnavailable, 15000);
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player('soundtrack', {
+      width: 200, height: 200, videoId: song,
+      playerVars: { playsinline: 1, loop: 1, playlist: song, origin: location.origin },
+      events: {
+        onReady({ target }) {
+          clearTimeout(loadTimeout);
+          musicLink.hidden = true;
+          musicButton.hidden = false;
+          target.getIframe().tabIndex = -1;
+          target.setVolume(35);
+          document.addEventListener('click', startOnTap);
+          target.playVideo();
+        },
+        onStateChange({ data }) {
+          const playing = data === YT.PlayerState.PLAYING;
+          if (playing) {
+            started = true;
+            document.removeEventListener('click', startOnTap);
+          }
+          if (playing || data === YT.PlayerState.PAUSED || data === YT.PlayerState.ENDED) {
+            musicButton.textContent = playing ? 'Ⅱ Jeda musik' : '♪ Putar musik';
+          }
+        },
+        onError: musicUnavailable
+      }
+    });
+  };
+  musicButton.addEventListener('click', () => {
+    if (player.getPlayerState() === YT.PlayerState.PLAYING) player.pauseVideo();
+    else player.playVideo();
+  });
+</script>
+<script async src="https://www.youtube.com/iframe_api" onerror="musicUnavailable()"></script>
 </body>
 </html>
