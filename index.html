@@ -30,13 +30,17 @@
   }
   code::after { content: '▋'; animation: blink 1s steps(2) infinite }
   @keyframes blink { 50% { opacity: 0 } }
-  @keyframes descend { from { opacity: 0; transform: translateY(-.8em) } }
+  @keyframes descend { from { transform: translateY(-50%) } to { transform: translateY(0) } }
   @media (prefers-reduced-motion: no-preference) {
-    p { animation: descend 1s ease-out backwards }
-    p:nth-child(2) { animation-delay: 3s }
-    p:nth-child(3) { animation-delay: 6s }
-    p:nth-child(4) { animation-delay: 9s }
+    section {
+      height: 5.4em; overflow: hidden;
+      mask-image: linear-gradient(transparent, black 22% 78%, transparent);
+    }
+    .track { animation: descend 12s linear infinite }
+    .message { padding-bottom: .55em }
   }
+  code span + span::before { content: "\A" }
+  code .prompt { color: #ff7196 }
   @media (prefers-reduced-motion: reduce) { code::after { animation: none } }
   @media (orientation: landscape) and (max-height: 540px) {
     main { grid-template-columns: 45% 55%; gap: 6px 0; align-items: center }
@@ -49,13 +53,17 @@
   <h1>Lorem ipsum <svg viewBox="0 0 11 9" aria-hidden="true"><path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"/></svg></h1>
   <video muted playsinline preload="auto" aria-label="Kupu-kupu biru dan lili merah marun yang mekar"></video>
   <section aria-label="Ucapan">
-    <p>Lorem ipsum dolor sit amet,</p>
-    <p>consectetur adipiscing elit, sed do</p>
-    <p>eiusmod tempor incididunt ut labore</p>
-    <p>et dolore magna aliqua.</p>
+    <div class="track">
+      <div class="message">
+        <p>Lorem ipsum dolor sit amet,</p>
+        <p>consectetur adipiscing elit, sed do</p>
+        <p>eiusmod tempor incididunt ut labore</p>
+        <p>et dolore magna aliqua.</p>
+      </div>
+    </div>
   </section>
   <footer aria-hidden="true">
-    <div class="status">$ npm install <progress max="100" value="0"></progress><span>0%</span></div>
+    <div class="status">~/flower <progress max="100" value="0"></progress><span>0%</span></div>
     <code></code>
   </footer>
 </main>
@@ -79,7 +87,7 @@
 
   if (reduced) {
     showBloom();
-    terminal.textContent = 'added 128 packages in 19s\nfound 0 vulnerabilities';
+    terminal.textContent = '$ git status -sb\n## main\n$ ls\nindex.html  lily.mp4  poster.png';
   } else {
     video.ontimeupdate = () => {
       if (video.duration) progress(Math.floor(100 * video.currentTime / video.duration));
@@ -89,21 +97,41 @@
     video.src = 'lily.mp4';
     video.play().catch(showBloom);
 
-    // Simulasi log lokal, tanpa mengunduh paket.
-    const packages = ['lily', 'petals', 'stem', 'pollen', 'bloom', 'wings', 'spark'];
-    const actions = ['silly fetch manifest', 'http fetch GET 200', 'info run postinstall', 'timing reify'];
-    const lines = [];
+    const track = document.querySelector('.track');
+    const copy = track.firstElementChild.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    track.append(copy);
+
+    // Transkrip dekoratif. Semua perintah hanya ditampilkan sebagai teks.
+    const session = [
+      '$ pwd', '/home/dev/flower',
+      '$ ls -1', 'index.html', 'lily.mp4', 'pixel.ttf', 'poster.png', 'render.py',
+      '$ git status -sb', '## main...origin/main',
+      '$ git log -2 --oneline', '215dd20 Update terminal', 'b0f789e Animate lilies',
+      '$ python --version', 'Python 3.12.14',
+      '$ python render.py', 'pygame 2.6.1', 'Loading palette: maroon',
+      'Rendering petals...', 'Encoding H.264 at 24 fps', 'Saved lily.mp4',
+      '$ npm install', 'added 42 packages in 2s', 'found 0 vulnerabilities',
+      '$ npm run build', '> flower@1.0.0 build', '> vite build',
+      'transforming modules...', 'rendering chunks...', 'dist/index.html   5.8 kB',
+      'dist/pixel.ttf   32.1 kB', 'built in 428ms',
+      '$ npm test', 'PASS autoplay', 'PASS mobile layout', 'PASS text scroll',
+      'Tests: 3 passed, 3 total',
+      '$ curl -I localhost:8080', 'HTTP/1.1 200 OK', 'Content-Type: text/html',
+      'Cache-Control: no-cache'
+    ];
     let step = 0;
     function appendLog() {
-      const name = packages[step % packages.length];
-      const action = actions[step % actions.length];
-      lines.push('npm ' + action + ' ' + name + '@1.0.' + (step % 10));
-      if (lines.length > 4) lines.shift();
-      terminal.textContent = lines.join('\n');
-      step++;
+      const line = document.createElement('span');
+      line.textContent = session[step];
+      const command = line.textContent.startsWith('$');
+      if (command) line.className = 'prompt';
+      if (terminal.childElementCount === 4) terminal.firstElementChild.remove();
+      terminal.append(line);
+      step = (step + 1) % session.length;
+      setTimeout(appendLog, command ? 350 : 90);
     }
     appendLog();
-    setInterval(appendLog, 85);
   }
 </script>
 </html>
