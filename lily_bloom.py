@@ -1,7 +1,7 @@
 """
 ASCII Lily Bloom  -  braille dot-art edition
 =============================================
-It starts with a single long bud. A hazel-green butterfly flies in from the right
+It starts with a single long bud. A leaf-green butterfly flies in from the right
 and lands on it: curly dot-art swirls grow out from that point and a little
 burst of sparks flies out. Then the rest of the
 bouquet grows from one point at the bottom center: thick green stems grow,
@@ -137,15 +137,11 @@ GLOW = True
 GLOW_PASSES = 1                  # stronger glow = more passes (the dots stay sharper with 1)
 BACKGROUND = (0, 0, 0)
 
-# Color palette (RGB). Separate butterfly colors keep the small blue flowers unchanged.
+# Color palette (RGB). The wings and swirls share the leaf palette.
 PALETTE = {
     "maroon": (148, 0, 24),
     "white": (246, 248, 255),
-    "blue": (64, 132, 255),
-    "sky": (150, 205, 255),      # light blue (sprigs and sparks)
     "ink": (10, 16, 11),         # near-black wing veins and borders
-    "jade": (79, 206, 95),       # outer wing
-    "hazel": (188, 203, 75),     # olive near the body
     "amber": (255, 193, 79),     # wing markings
     "orange": (255, 140, 30),    # anthers
     "green": (78, 182, 92),      # stems, leaves and the base of the buds
@@ -161,8 +157,8 @@ FONT_NAMES = "consolas,menlo,dejavusansmono,couriernew,monospace"   # only for t
 
 COLORS = list(PALETTE)
 CID = {name: i for i, name in enumerate(COLORS)}
-WHITE, BLUE, SKY = CID["white"], CID["blue"], CID["sky"]
-INK, JADE, HAZEL, AMBER = CID["ink"], CID["jade"], CID["hazel"], CID["amber"]
+WHITE = CID["white"]
+INK, AMBER = CID["ink"], CID["amber"]
 ORANGE, GREEN = CID["orange"], CID["green"]
 MAROON = CID["maroon"]
 NCODES = len(COLORS) * MIX_STEPS
@@ -184,6 +180,10 @@ D_SPARK, D_SWIRL, D_GREEN, D_TRAIL, D_FLY = -58.0, -55.0, -50.0, 45.0, 55.0
 def color_code(color, mix):
     """Pack a color id and a white->color mix level into one integer."""
     return color * MIX_STEPS + mix
+
+
+LEAF = color_code(GREEN, MIX_STEPS - 1)
+LIGHT_LEAF = color_code(GREEN, MIX_STEPS - 2)
 
 
 def _base_colors():
@@ -611,7 +611,7 @@ class Leaf:
 
 # ---------------------------------------------------------------------------
 # Sprigs: thin side stalks carrying tiny five-petal star flowers (like
-# forget-me-nots), blue or white with a white / light-blue ring and an orange
+# forget-me-nots), green or white with a white / pale-green ring and an orange
 # eye. They sit behind the lilies, so they fill the gaps between them without
 # covering a lily.
 # ---------------------------------------------------------------------------
@@ -638,9 +638,9 @@ class Sprig:
         self.curl = random.uniform(0.2, 0.6)            # bends back up
         self.phase = random.uniform(0, 2 * math.pi)
         if style == "blue":
-            petal, ring = color_code(BLUE, MIX_STEPS - 1), color_code(WHITE, 0)
+            petal, ring = LEAF, color_code(WHITE, 0)
         else:
-            petal, ring = color_code(WHITE, 0), color_code(SKY, MIX_STEPS - 1)
+            petal, ring = color_code(WHITE, 0), LIGHT_LEAF
         self.codes = np.array([petal, ring, color_code(ORANGE, MIX_STEPS - 1)])
         n = random.randint(4, 6)
         # (place on the stalk, side, little stalk length, size, spin, opening delay)
@@ -959,9 +959,10 @@ class Lily:
 
 
 # ---------------------------------------------------------------------------
-# Hazel butterfly with black veins, amber markings and a green outer wing.
+# Leaf-green butterfly with black veins, amber markings and a green outer wing.
 B_WING, B_INK, B_DOT, B_PALE, B_LINE = 0, 1, 2, 3, 4
-CAT_CODE = np.array([color_code(c, MIX_STEPS - 1) for c in (JADE, INK, AMBER, HAZEL, HAZEL)])
+CAT_CODE = np.array([LEAF, color_code(INK, MIX_STEPS - 1), color_code(AMBER, MIX_STEPS - 1),
+                     LIGHT_LEAF, LIGHT_LEAF])
 CAT_KIND = np.array([0, 1, 1, 0, 1])
 CAT_BRIGHT = np.array([1.0, 0.5, 1.0, 1.0, 0.75])     # veins and border: darker dots
 FORE_KEYS = [(-0.24, 0.96), (-0.16, 1.02), (-0.05, 1.0), (0.15, 0.9), (0.35, 0.78),
@@ -1001,7 +1002,7 @@ def make_wing(keys, veins, fore, nphi=54, nrho=28):
         kk = PH * Rm / 0.1 + off
         dots |= (np.abs(np.mod(kk, 1) - 0.5) < 0.2) & (np.abs(RH - row) * Rm < 0.018)
     cat = np.where(dots, B_DOT, cat)
-    cat = np.where((cat == B_WING) & (RH < 0.6), B_PALE, cat)    # olive near the body
+    cat = np.where((cat == B_WING) & (RH < 0.6), B_PALE, cat)    # lighter green near the body
     if fore:                                                  # light spots near the wing tip
         for pc, rc in ((-0.1, 0.81), (0.02, 0.8), (0.13, 0.79)):
             spot = np.hypot((PH - pc) * r, (RH - rc) * Rm) < 0.038
@@ -1196,7 +1197,7 @@ class Butterfly:
         if mode != "rest" and random.random() < 0.6:                # sparkly dotted trail
             self.trail.append([pos[0] + random.uniform(-6, 6) * L.s,
                                pos[1] + random.uniform(-4, 10) * L.s, 1.0,
-                               color_code(random.choice([HAZEL, JADE, AMBER]), MIX_STEPS - 1)])
+                               random.choice([LEAF, LIGHT_LEAF, color_code(AMBER, MIX_STEPS - 1)])])
         for tr in self.trail:
             tr[1] += 12 * L.s * dt
             tr[2] -= dt * 0.9
@@ -1271,7 +1272,7 @@ class Tendril:
         n_seeds = int(length / 32) if fancy else 0      # loose dots around it
         self.seeds = [(random.uniform(0.1, 0.95), random.uniform(2.5, 6.0) * random.choice((-1, 1)),
                        random.uniform(0, 6.28),
-                       color_code(random.choice([WHITE, SKY, SKY, BLUE, ORANGE]),
+                       color_code(random.choice([GREEN, GREEN, GREEN, AMBER, ORANGE]),
                                   0 if random.random() < 0.3 else MIX_STEPS - 1))
                       for _ in range(n_seeds)]
 
@@ -1311,7 +1312,7 @@ class Tendril:
             i = min(len(u) - 1, int(g * (len(u) - 1)))
             bx = x[i] + np.array([0, 1, -1, 0, 0]) * pitch
             by = y[i] + np.array([0, 0, 0, 1, -1]) * pitch
-            out.append((bx, by, np.full(5, 1.0), color_code(WHITE, 0)))
+            out.append((bx, by, np.full(5, 1.0), LIGHT_LEAF))
         if self.fancy:
             # dotted line beside the tendril, on the outside of the curl
             idx = np.arange(2, len(u), 5)
@@ -1338,8 +1339,7 @@ class Swirl:
     def __init__(self, t0, x, y, s, count, length, r0=0.0, thick=1.2, codes=None, fancy=True,
                  spread=2 * math.pi, aim=None):
         self.t0 = t0
-        codes = codes or [color_code(WHITE, 0), color_code(SKY, MIX_STEPS - 1),
-                          color_code(BLUE, MIX_STEPS - 1)]
+        codes = codes or [LIGHT_LEAF, LEAF, color_code(GREEN, 3)]
         base = random.uniform(0, 2 * math.pi) if aim is None else aim - spread / 2
         self.tendrils = []
         for i in range(count):
@@ -1453,7 +1453,7 @@ class App:
         self.sp_vy = np.random.uniform(15, 45, n)
         self.sp_ph = np.random.uniform(0, 2 * math.pi, n)
         self.sp_code = np.array([color_code(c, MIX_STEPS - 1) if c != WHITE else color_code(WHITE, 0)
-                                 for c in np.random.choice([WHITE, BLUE, SKY, ORANGE], n)])
+                                 for c in np.random.choice([WHITE, GREEN, GREEN, ORANGE], n)])
         self.sp_big = np.random.random(n) < 0.35
         self.swirls = []                          # they were made for the old size
         self.hint_font = pygame.font.SysFont(FONT_NAMES, max(11, round(13 * L.s ** 0.5)))
@@ -1565,9 +1565,9 @@ class App:
             if BLOOM_SWIRLS and not lily.swirled and t >= lily.bloom_time():
                 lily.swirled = True              # a small swirl curls out as the lily opens
                 r0 = LILY_SIZE * L.s * lily.size * 0.75
-                codes = ([color_code(WHITE, 0), color_code(SKY, MIX_STEPS - 1)]
+                codes = ([LIGHT_LEAF, LEAF]
                          if lily.style == "white" else
-                         [color_code(BLUE, MIX_STEPS - 1), color_code(SKY, MIX_STEPS - 1)])
+                         [LEAF, color_code(GREEN, 3)])
                 side = 1 if lily.angle > 0 else -1
                 aim = math.pi / 2 - lily.angle * 1.5 - side * 0.6
                 self.swirls.append(Swirl(t + 0.6, st["tip"][0], st["tip"][1], L.s, 3, 95, r0=r0,
@@ -1643,8 +1643,7 @@ class App:
                 n = TOUCH_SPARKS
                 a = np.random.uniform(0, 2 * math.pi, n)
                 v = np.random.uniform(60, 260, n) * L.s
-                codes = np.array([color_code(c, 0 if c == WHITE else MIX_STEPS - 1)
-                                  for c in np.random.choice([WHITE, SKY, SKY, BLUE, ORANGE], n)])
+                codes = color_code(np.random.choice([GREEN, GREEN, GREEN, AMBER, ORANGE], n), MIX_STEPS - 1)
                 self.bursts.append(dict(x=np.full(n, bud[0]), y=np.full(n, bud[1]),
                                         vx=np.cos(a) * v, vy=-np.sin(a) * v,
                                         life=np.random.uniform(1.0, 1.8, n), code=codes,
