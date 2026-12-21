@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dear Raka ♥</title>
 <style>
-  @font-face { font-family: Pixel; src: url(pixel.ttf); font-display: swap }
+  @font-face { font-family: Changa; src: url(changa.ttf); font-display: swap }
   * { box-sizing: border-box }
   body {
     margin: 0;
     background: #050103;
     color: #ffefdf;
-    font-family: Pixel, monospace;
+    font-family: Changa, sans-serif;
     text-align: center;
   }
   main {
@@ -44,7 +44,7 @@
   #orbit.playing { opacity: 1 }
   h1 {
     margin: 0;
-    font: 400 clamp(28px, min(11vw, 6.3svh), 68px)/1.1 Pixel, monospace;
+    font: 400 clamp(28px, min(11vw, 6.3svh), 68px)/1.1 Changa, sans-serif;
     text-shadow: 0 0 .5em #ff304664;
   }
   .divider {
@@ -161,7 +161,7 @@
   }
 
   function typeLetter(letter) {
-    const charactersPerSecond = 220;
+    const phone = matchMedia("(max-width: 640px), (max-height: 500px) and (pointer: coarse)");
     const cursor = document.createElement('span');
     cursor.className = 'cursor';
     const parts = [];
@@ -187,7 +187,7 @@
       if (top < lastTop) follow = false;
       if (!follow && letter.scrollHeight - letter.clientHeight - top < 2) follow = true;
 
-      budget += elapsed * charactersPerSecond / 1000;
+      budget += elapsed * (phone.matches ? 110 : 220) / 1000;
       while (parts.length && budget >= 1) {
         const { paragraph, node, text } = parts[0];
         if (!node.length) {
