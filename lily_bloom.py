@@ -1,7 +1,7 @@
 """
 ASCII Lily Bloom  -  braille dot-art edition
 =============================================
-It starts with a single long bud. A blue butterfly flies in from the right
+It starts with a single long bud. A hazel-green butterfly flies in from the right
 and lands on it: curly dot-art swirls grow out from that point and a little
 burst of sparks flies out. Then the rest of the
 bouquet grows from one point at the bottom center: thick green stems grow,
@@ -137,13 +137,16 @@ GLOW = True
 GLOW_PASSES = 1                  # stronger glow = more passes (the dots stay sharper with 1)
 BACKGROUND = (0, 0, 0)
 
-# Color palette (RGB). The butterfly keeps its original blues.
+# Color palette (RGB). Separate butterfly colors keep the small blue flowers unchanged.
 PALETTE = {
     "maroon": (148, 0, 24),
     "white": (246, 248, 255),
     "blue": (64, 132, 255),
-    "sky": (150, 205, 255),      # light blue (butterfly spots, stamens, sparks)
-    "navy": (40, 66, 150),       # dark blue (butterfly veins and border, freckles)
+    "sky": (150, 205, 255),      # light blue (sprigs and sparks)
+    "ink": (10, 16, 11),         # near-black wing veins and borders
+    "jade": (79, 206, 95),       # outer wing
+    "hazel": (188, 203, 75),     # olive near the body
+    "amber": (255, 193, 79),     # wing markings
     "orange": (255, 140, 30),    # anthers
     "green": (78, 182, 92),      # stems, leaves and the base of the buds
 }
@@ -158,7 +161,8 @@ FONT_NAMES = "consolas,menlo,dejavusansmono,couriernew,monospace"   # only for t
 
 COLORS = list(PALETTE)
 CID = {name: i for i, name in enumerate(COLORS)}
-WHITE, BLUE, SKY, NAVY = CID["white"], CID["blue"], CID["sky"], CID["navy"]
+WHITE, BLUE, SKY = CID["white"], CID["blue"], CID["sky"]
+INK, JADE, HAZEL, AMBER = CID["ink"], CID["jade"], CID["hazel"], CID["amber"]
 ORANGE, GREEN = CID["orange"], CID["green"]
 MAROON = CID["maroon"]
 NCODES = len(COLORS) * MIX_STEPS
@@ -955,15 +959,9 @@ class Lily:
 
 
 # ---------------------------------------------------------------------------
-# Blue butterfly: two pairs of wings hinged on the body, seen in a tilted 3/4
-# side view (like the reference photo). Blue wings, dark-blue veins and
-# border with white dots, light-blue spots near the tip. The wings bend as
-# they beat, the body bobs and pitches, the abdomen and antennae sway.
-# ---------------------------------------------------------------------------
+# Hazel butterfly with black veins, amber markings and a green outer wing.
 B_WING, B_INK, B_DOT, B_PALE, B_LINE = 0, 1, 2, 3, 4
-CAT_CODE = np.array([color_code(BLUE, MIX_STEPS - 1), color_code(NAVY, MIX_STEPS - 1),
-                     color_code(WHITE, 0), color_code(SKY, MIX_STEPS - 1),
-                     color_code(SKY, MIX_STEPS - 1)])
+CAT_CODE = np.array([color_code(c, MIX_STEPS - 1) for c in (JADE, INK, AMBER, HAZEL, HAZEL)])
 CAT_KIND = np.array([0, 1, 1, 0, 1])
 CAT_BRIGHT = np.array([1.0, 0.5, 1.0, 1.0, 0.75])     # veins and border: darker dots
 FORE_KEYS = [(-0.24, 0.96), (-0.16, 1.02), (-0.05, 1.0), (0.15, 0.9), (0.35, 0.78),
@@ -1003,7 +1001,7 @@ def make_wing(keys, veins, fore, nphi=54, nrho=28):
         kk = PH * Rm / 0.1 + off
         dots |= (np.abs(np.mod(kk, 1) - 0.5) < 0.2) & (np.abs(RH - row) * Rm < 0.018)
     cat = np.where(dots, B_DOT, cat)
-    cat = np.where((cat == B_WING) & (RH < 0.6), B_PALE, cat)    # light blue near the body
+    cat = np.where((cat == B_WING) & (RH < 0.6), B_PALE, cat)    # olive near the body
     if fore:                                                  # light spots near the wing tip
         for pc, rc in ((-0.1, 0.81), (0.02, 0.8), (0.13, 0.79)):
             spot = np.hypot((PH - pc) * r, (RH - rc) * Rm) < 0.038
@@ -1198,7 +1196,7 @@ class Butterfly:
         if mode != "rest" and random.random() < 0.6:                # sparkly dotted trail
             self.trail.append([pos[0] + random.uniform(-6, 6) * L.s,
                                pos[1] + random.uniform(-4, 10) * L.s, 1.0,
-                               color_code(random.choice([SKY, BLUE, WHITE]), MIX_STEPS - 1)])
+                               color_code(random.choice([HAZEL, JADE, AMBER]), MIX_STEPS - 1)])
         for tr in self.trail:
             tr[1] += 12 * L.s * dt
             tr[2] -= dt * 0.9
