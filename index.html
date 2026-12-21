@@ -44,7 +44,7 @@
   #orbit.playing { opacity: 1 }
   h1 {
     margin: 0;
-    font: 400 clamp(32px, min(13vw, 7.4svh), 80px)/1.1 Pixel, monospace;
+    font: 400 clamp(28px, min(11vw, 6.3svh), 68px)/1.1 Pixel, monospace;
     text-shadow: 0 0 .5em #ff304664;
   }
   .divider {
@@ -78,7 +78,7 @@
     line-height: 1.5;
   }
   section:focus-visible { outline: 1px solid #fd925d; outline-offset: 2px }
-  p { margin: 0; color: #ffc2ba }
+  p { margin: 0; color: #ffc2ba; font-style: italic }
   p + p { margin-top: .85em }
   em { color: #fff0dc; text-shadow: 0 0 .5em #e83d5877 }
   .cursor {
@@ -116,7 +116,7 @@
   @media (max-height: 540px) {
     main { gap: 6px; padding-block: 6px }
     .bouquet { height: max(115px, calc(100svh - 188px)) }
-    h1 { font-size: 30px }
+    h1 { font-size: 26px }
     section { font-size: 16px; height: 5em }
   }
 </style>
@@ -169,12 +169,25 @@
 
     // Let the reader scroll back. Resume following when they return to the bottom.
     let follow = true;
-    let lastTop = 0;
-    letter.addEventListener('scroll', () => {
-      if (letter.scrollTop < lastTop) follow = false;
-      if (letter.scrollHeight - letter.scrollTop - letter.clientHeight < 3) follow = true;
+    let lastTop = letter.scrollTop;
+    let previous = performance.now();
+    let typing = true;
+    function scrollFrame(now) {
+      const top = letter.scrollTop;
+      const remaining = letter.scrollHeight - letter.clientHeight - top;
+      if (top < lastTop) follow = false;
+      if (remaining < 2) follow = true;
+
+      // Ease towards the latest line without restarting a scroll on each keystroke.
+      if (follow && remaining > 0) {
+        const ease = 1 - Math.exp(-Math.max(0, now - previous) / 85);
+        letter.scrollTop = top + Math.max(1, remaining * ease);
+      }
+      previous = now;
       lastTop = letter.scrollTop;
-    });
+      if (typing || (follow && remaining > 1)) requestAnimationFrame(scrollFrame);
+    }
+    requestAnimationFrame(scrollFrame);
 
     for (const paragraph of paragraphs) {
       const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
@@ -189,13 +202,13 @@
         node.after(cursor);
         for (const character of text) {
           node.appendData(character);
-          if (follow) letter.scrollTop = letter.scrollHeight;
-          await wait(character === '.' ? 155 : character === ',' ? 75 : 24);
+          await wait(character === '.' ? 95 : character === ',' ? 45 : 14);
         }
       }
-      await wait(320);
+      await wait(210);
     }
     cursor.remove();
+    typing = false;
   }
 
   const intro = document.querySelector('#intro');
