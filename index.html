@@ -2,7 +2,7 @@
 <html lang="id">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Untukmu ♥</title>
+<title>Lorem ipsum ♥</title>
 <style>
   @font-face { font-family: Pixel; src: url(pixel.ttf); font-display: swap }
   * { box-sizing: border-box }
@@ -13,7 +13,7 @@
   }
   h1 { margin: 0; font: 400 clamp(36px, min(13vw, 7svh), 74px)/1 Pixel, monospace }
   svg { width: .52em; fill: #d83158; vertical-align: .08em }
-  video { display: block; width: 100%; height: min(84vw, 51svh, 816px); object-fit: contain }
+  video { display: block; width: 100%; height: max(140px, min(84vw, 47svh, calc(100svh - 325px), 816px)); object-fit: contain }
   section { width: 96%; text-align: center; font-size: clamp(16px, min(4.65vw, 3svh), 26px) }
   p { margin: 0; line-height: 1.36; color: #ffc1cf; text-wrap: balance }
   p:first-child { color: #fff0ec; font-size: 1.15em; margin-bottom: .2em }
@@ -23,7 +23,11 @@
   }
   .status { display: flex; align-items: center; gap: 1ch; color: #f1c3c9 }
   progress { flex: 1; min-width: 0; height: 7px; accent-color: #d83158 }
-  code::before { content: '> '; color: #df4468 }
+  code {
+    display: block; white-space: pre; overflow: hidden; line-height: 1.35;
+    height: 5.4em; margin-top: 6px; color: #ffc1cf;
+    mask-image: linear-gradient(#0006, black 75%);
+  }
   code::after { content: '▋'; animation: blink 1s steps(2) infinite }
   @keyframes blink { 50% { opacity: 0 } }
   @keyframes descend { from { opacity: 0; transform: translateY(-.8em) } }
@@ -42,16 +46,16 @@
   }
 </style>
 <main>
-  <h1>Untukmu <svg viewBox="0 0 11 9" aria-hidden="true"><path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"/></svg></h1>
+  <h1>Lorem ipsum <svg viewBox="0 0 11 9" aria-hidden="true"><path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"/></svg></h1>
   <video muted playsinline preload="auto" aria-label="Kupu-kupu biru dan lili merah marun yang mekar"></video>
   <section aria-label="Ucapan">
-    <p>Selamat ulang tahun, Sayang!</p>
-    <p>Semoga hari-harimu dipenuhi tawa,</p>
-    <p>pelukan hangat, dan kejutan kecil</p>
-    <p>yang kamu suka.</p>
+    <p>Lorem ipsum dolor sit amet,</p>
+    <p>consectetur adipiscing elit, sed do</p>
+    <p>eiusmod tempor incididunt ut labore</p>
+    <p>et dolore magna aliqua.</p>
   </section>
   <footer aria-hidden="true">
-    <div class="status">lily.exe <progress max="100" value="0"></progress><span>0%</span></div>
+    <div class="status">$ npm install <progress max="100" value="0"></progress><span>0%</span></div>
     <code></code>
   </footer>
 </main>
@@ -75,7 +79,7 @@
 
   if (reduced) {
     showBloom();
-    terminal.textContent = 'bloom.complete()';
+    terminal.textContent = 'added 128 packages in 19s\nfound 0 vulnerabilities';
   } else {
     video.ontimeupdate = () => {
       if (video.duration) progress(Math.floor(100 * video.currentTime / video.duration));
@@ -85,18 +89,21 @@
     video.src = 'lily.mp4';
     video.play().catch(showBloom);
 
-    const commands = ['load("maroon_lily")', 'butterfly.land()', 'petals.open()', 'bloom.complete()'];
-    const wishes = ['send("pelukan hangat")', 'save("senyummu")', 'love.repeat()'];
-    let wish = 0;
-    function type(line, count = 0) {
-      terminal.textContent = line.slice(0, count);
-      if (count < line.length) {
-        setTimeout(() => type(line, count + 1), 92);
-      } else {
-        setTimeout(() => type(commands.shift() || wishes[wish++ % wishes.length]), 3000);
-      }
+    // Simulasi log lokal, tanpa mengunduh paket.
+    const packages = ['lily', 'petals', 'stem', 'pollen', 'bloom', 'wings', 'spark'];
+    const actions = ['silly fetch manifest', 'http fetch GET 200', 'info run postinstall', 'timing reify'];
+    const lines = [];
+    let step = 0;
+    function appendLog() {
+      const name = packages[step % packages.length];
+      const action = actions[step % actions.length];
+      lines.push('npm ' + action + ' ' + name + '@1.0.' + (step % 10));
+      if (lines.length > 4) lines.shift();
+      terminal.textContent = lines.join('\n');
+      step++;
     }
-    type(commands.shift());
+    appendLog();
+    setInterval(appendLog, 85);
   }
 </script>
 </html>
