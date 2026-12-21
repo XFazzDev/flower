@@ -145,9 +145,9 @@ PALETTE = {
     "amber": (255, 193, 79),     # wing markings
     "orange": (255, 140, 30),    # anthers
     "green": (78, 182, 92),      # leaves only
-    "sage": (139, 195, 146),     # wings, swirls, stems and accents
+    "sage": (154, 239, 166),     # wings, swirls, stems and accents
 }
-GREEN_BRIGHTNESS = 0.7          # stems and leaves are a little darker than the flowers
+GREEN_BRIGHTNESS = 0.7          # only leaves use the darker tint
 
 SPARKLES = 90                    # floating specks of light in the background
 MIX_STEPS = 6                    # steps between white and a color
@@ -199,7 +199,7 @@ def _base_colors():
                 # Keep the red channel strong across the middle of the petal.
                 depth = m / (MIX_STEPS - 1)
                 col = tint + np.array([107, 38, 22]) * (1 - depth ** 2)
-            if c in (GREEN, SAGE):
+            if c == GREEN:
                 col = col * GREEN_BRIGHTNESS
             table[c * MIX_STEPS + m] = col
     return table
